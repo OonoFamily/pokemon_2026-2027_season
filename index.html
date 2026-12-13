@@ -174,6 +174,19 @@ table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px}
 th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-weight:700;background:var(--sunk)}
 td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
 tr:last-child td{border-bottom:0}
+tr.rvrow td{background:color-mix(in srgb,var(--gold-soft) 60%,var(--surface))}
+tr.rvrow td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+.inl{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:5px 8px;font-size:13px;max-width:220px;cursor:pointer}
+.inl.warnsel{border-color:var(--warn)}
+.rvcell{white-space:nowrap;text-align:right}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:var(--surface)}
+.btn.ok:hover{filter:brightness(1.08)}
+.apall{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--gold-soft);border-radius:var(--r);padding:10px 14px;font-size:14px}
+.pts{display:block;font-size:12px;color:var(--accent);font-weight:600}
+.ptlist{display:flex;flex-direction:column}
+.ptrow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:14px;align-items:baseline;font-size:14px;padding:7px 0;border-bottom:1px solid var(--line)}
+.ptrow:last-child{border-bottom:0} .ptrow b{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 tr.cancelled td{opacity:.55} tr.cancelled td.amt{text-decoration:line-through}
 .hres{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:13px}
 .hres-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
@@ -264,6 +277,14 @@ td.amt,th.amt{text-align:right;font-family:var(--f-mono)}
 .route .city{font-size:12px;color:var(--muted)}
 .route .r{text-align:right}
 .route .mid{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:12px;min-width:0}
+.route .mid .dur{font-family:var(--f-body);font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
+.route .ap.st{font-family:var(--f-body);font-size:14px;font-weight:600;line-height:1.25;max-width:18ch}
+.route .r .ap.st{margin-left:auto}
+.tc-total{font-size:14px;color:var(--muted)} .tc-total b{color:var(--ink)}
+.titem.lay{align-items:center}
+.titem.lay .ticon{background:var(--sunk);color:var(--muted);height:28px;border-radius:999px}
+.laycard{justify-self:start;font-size:14px;color:var(--muted);padding:6px 14px;border:1.5px dashed var(--line);border-radius:999px}
+.laycard b{color:var(--ink)} .laycard .due{color:var(--warn);font-weight:600}
 .track{width:100%;height:0;border-top:2px dashed var(--line);position:relative;margin-top:10px}
 .track svg{position:absolute;left:50%;top:50%;width:20px;height:20px;transform:translate(-50%,-55%) rotate(90deg);fill:var(--accent);background:var(--surface);border-radius:50%}
 .people{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:4px}
@@ -274,7 +295,7 @@ td.amt,th.amt{text-align:right;font-family:var(--f-mono)}
 .seggrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .seggrid .s2{grid-column:span 2}
 .iata{text-transform:uppercase;font-family:var(--f-mono)}
-@media (max-width:560px){.seggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.route{grid-template-columns:auto minmax(16px,1fr) auto;gap:8px}.route .tm{font-size:19px}.route .ap{font-size:14px}.route .city{font-size:11px}.tcard{padding:12px 13px}.titem{grid-template-columns:32px minmax(0,1fr);gap:10px}.ticon{width:32px;height:32px}.ticon svg{width:17px;height:17px}.titem::before{left:15px;top:32px}}
+@media (max-width:560px){.seggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.route{grid-template-columns:auto minmax(16px,1fr) auto;gap:8px}.route .tm{font-size:19px}.route .ap.st{font-size:12.5px;max-width:11ch}.route .ap{font-size:14px}.route .city{font-size:11px}.tcard{padding:12px 13px}.titem{grid-template-columns:32px minmax(0,1fr);gap:10px}.ticon{width:32px;height:32px}.ticon svg{width:17px;height:17px}.titem::before{left:15px;top:32px}}
 .mhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px 12px;border-bottom:1px solid var(--line)}
 .mhead h2{font-size:22px}
 .mbody{padding:16px 20px;display:flex;flex-direction:column;gap:16px}
@@ -471,7 +492,7 @@ function renderToolbar(){
 function render(){
   renderSummary();
   { const rv=[...S.exps.values()].filter(e=>e.review).length, rb=$("#review-banner");
-    if(rb) rb.innerHTML = rv ? `<div class="rvbar"><span><b>${rv} item${rv>1?"s":""} added from email</b> · check ${rv>1?"them":"it"} and tap Save to confirm</span><span class="spacer"></span><button class="btn small" type="button" data-act="review">Review now</button></div>` : ""; }
+    if(rb) rb.innerHTML = rv ? `<div class="rvbar"><span><b>${rv} item${rv>1?"s":""} added from email</b> · approve ${rv>1?"them":"it"} in Spending &amp; receipts</span><span class="spacer"></span><button class="btn small" type="button" data-act="review">Review now</button></div>` : ""; }
   const v=$("#view");
   if(!S.loaded.t && S.db){ v.innerHTML=`<div class="empty">Loading your season…</div>`; return; }
   try{ $("#c-trips").textContent=tripsList().up.length; }catch(e){}
@@ -594,10 +615,17 @@ function filteredExps(){
     return true; }).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
 }
 
+function pointsPanel(list){
+  const by=new Map(); list.filter(e=>live(e)&&+e.points>0).forEach(e=>{ const k=e.program||"Program not set"; const v=by.get(k)||{pts:0,n:0,cash:0}; v.pts+=+e.points; v.n++; if((e.currency||"USD")==="USD") v.cash+=(+e.amount||0); by.set(k,v); });
+  if(!by.size) return `<div class="panel"><div class="section-title"><h3>Points &amp; miles used</h3></div><p class="hint">None logged yet. When you book with miles or points, enter them on the booking (Points / miles used) and they add up here by program.</p></div>`;
+  const rows=[...by].sort((a,b)=>b[1].pts-a[1].pts), tot=rows.reduce((a,[,v])=>a+v.pts,0);
+  return `<div class="panel"><div class="section-title"><h3>Points &amp; miles used</h3><span class="num" style="font-weight:600">${ptsFmt(tot)} pts</span></div>
+    <div class="ptlist">${rows.map(([k,v])=>`<div class="ptrow"><span>${esc(k)}</span><span class="sub">${v.n} booking${v.n>1?"s":""}${v.cash?` · ${money0(v.cash)} cash fees`:""}</span><b>${ptsFmt(v.pts)}</b></div>`).join("")}</div></div>`;
+}
 function spendView(){
   const all=[...S.exps.values()];
   if(!all.length) return `<div class="empty"><strong>No expenses yet</strong><span>Snap a photo of a receipt, drop in a screenshot or PDF, or paste a confirmation email, then fill in the amount.</span><button class="btn primary" data-act="new-exp" type="button">+ Receipt or expense</button></div>`;
-  const list=filteredExps();
+  const list=filteredExps(), rvList=list.filter(e=>e.review);
   const byCat=new Map(); list.forEach(e=>{ if((e.currency||"USD")!=="USD"||e.status==="cancelled") return; byCat.set(e.category,(byCat.get(e.category)||0)+(+e.amount||0)); });
   const byTour=new Map(); list.forEach(e=>{ if((e.currency||"USD")!=="USD"||e.status==="cancelled") return; const k=e.tournamentId||"__general"; byTour.set(k,(byTour.get(k)||0)+(+e.amount||0)); });
   const foreign={}; list.forEach(e=>{ const c=e.currency||"USD"; if(c!=="USD"&&e.status!=="cancelled") foreign[c]=(foreign[c]||0)+(+e.amount||0); });
@@ -611,14 +639,21 @@ function spendView(){
         <p class="hint">Paid by: ${Object.entries(payer).map(([k,v])=>`${esc(k)} ${money0(v)}`).join(" · ")}</p></div>
       <div class="panel"><h3>By tournament</h3><div class="bars">${bars(byTour,k=>k==="__general"?"Season / general":(S.tours.get(k)||{}).name||"Removed tournament")}</div></div>
     </div>
-    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Vendor</th><th>Category</th><th>Tournament</th><th>Paid by</th><th class="amt">Amount</th><th>Receipt</th></tr></thead><tbody>
-      ${list.map(e=>`<tr data-act="open-exp" data-id="${esc(e.id)}" class="${e.status==="cancelled"?"cancelled":""}"><td class="mono">${fmtD(e.date,{month:"short",day:"numeric",year:"2-digit"})}</td>
+    ${pointsPanel(list)}
+    ${rvList.length?`<div class="apall"><span><b>${rvList.length} to review.</b> Fix the tournament or category right in the list if needed, then approve.</span><span class="spacer"></span>
+      ${S.apConfirm?`<span>Approve all ${rvList.length} as they are?</span><button class="btn small ok" type="button" data-act="approve-all-yes">Yes, approve ${rvList.length}</button><button class="btn small" type="button" data-act="approve-all-no">Cancel</button>`
+        :`<button class="btn small" type="button" data-act="approve-all">Approve all ${rvList.length}</button>`}</div>`:""}
+    <div class="tablewrap"><table><thead><tr><th>Date</th><th>Vendor</th><th>Category</th><th>Tournament</th><th>Paid by</th><th class="amt">Amount</th><th>Receipt</th><th><span class="sr">Review</span></th></tr></thead><tbody>
+      ${list.map(e=>`<tr data-act="open-exp" data-id="${esc(e.id)}" class="${e.status==="cancelled"?"cancelled":""}${e.review?" rvrow":""}"><td class="mono">${fmtD(e.date,{month:"short",day:"numeric",year:"2-digit"})}</td>
         <td><b>${esc(e.vendor||"—")}</b>${e.status==="cancelled"?' <span class="nofile">Cancelled</span>':""}${e.description?`<div class="sub">${esc(e.description)}</div>`:""}${e.confirmation?`<div class="sub mono">${esc(e.confirmation)}</div>`:""}</td>
-        <td><span class="catbadge">${esc(CATLABEL[e.category]||"Other")}${e.category==="flight"&&e.leg?" · "+esc(LEGNAME[e.leg]||""):""}</span></td>
-        <td>${esc(e.tournamentId?((S.tours.get(e.tournamentId)||{}).name||"—"):"Season / general")}</td>
-        <td>${esc(e.paidBy||"")}</td><td class="amt">${money(e.amount,e.currency)}</td>
-        <td>${hasReceipt(e)?`<div class="thumbs">${(e.receipts||[]).slice(0,3).map(thumb).join("")}${e.emailText?`<span class="thumb">EMAIL</span>`:""}</div>`:`<span class="nofile">missing</span>`}</td></tr>`).join("")}
-      ${!list.length?`<tr><td colspan="7" class="hint">No expenses match these filters.</td></tr>`:""}
+        <td>${e.review?`<select class="inl" data-inl="cat" data-id="${esc(e.id)}" data-noopen aria-label="Category">${CATS.map(([k,l])=>`<option value="${k}" ${e.category===k?"selected":""}>${l}</option>`).join("")}</select>`
+          :`<span class="catbadge">${esc(CATLABEL[e.category]||"Other")}${e.category==="flight"&&e.leg?" · "+esc(LEGNAME[e.leg]||""):""}</span>`}</td>
+        <td>${e.review?`<select class="inl${e.tournamentId?"":" warnsel"}" data-inl="tour" data-id="${esc(e.id)}" data-noopen aria-label="Tournament">${expOptionsTours(e.tournamentId)}</select>`
+          :esc(e.tournamentId?((S.tours.get(e.tournamentId)||{}).name||"—"):"Season / general")}</td>
+        <td>${esc(e.paidBy||"")}</td><td class="amt">${money(e.amount,e.currency)}${+e.points>0?`<span class="pts">+ ${ptsFmt(e.points)} pts</span>`:""}</td>
+        <td>${hasReceipt(e)?`<div class="thumbs">${(e.receipts||[]).slice(0,3).map(thumb).join("")}${e.emailText?`<span class="thumb">EMAIL</span>`:""}</div>`:`<span class="nofile">missing</span>`}</td>
+        <td class="rvcell">${e.review?`<button class="btn small ok" type="button" data-act="approve" data-id="${esc(e.id)}">✓ Approve</button>`:""}</td></tr>`).join("")}
+      ${!list.length?`<tr><td colspan="8" class="hint">No expenses match these filters.</td></tr>`:""}
     </tbody></table></div>`;
 }
 const BLANK="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
@@ -671,6 +706,7 @@ const IC = {
   flight:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>',
   hotel:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9c0-2.21-1.79-4-4-4z"/></svg>',
   ground:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>',
+  train:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4 0-8 .5-8 4v9.5C4 17.43 5.57 19 7.5 19L6 20.5v.5h2.23l2-2H14l2 2h2v-.5L16.5 19c1.93 0 3.5-1.57 3.5-3.5V6c0-3.5-3.58-4-8-4zM7.5 17c-.83 0-1.5-.67-1.5-1.5S6.67 14 7.5 14s1.5.67 1.5 1.5S8.33 17 7.5 17zm3.5-7H6V6h5v4zm2 0V6h5v4h-5zm3.5 7c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>',
   event:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>',
   miss:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 7h2v6h-2zm0 8h2v2h-2z"/></svg>',
   clock:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7z"/></svg>'
@@ -685,6 +721,16 @@ const firstName = n => nice(n).split(" ")[0];
 const splitNames = s => String(s||"").split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
 const nightsBetween = (a,b) => (a&&b) ? Math.round((D(b)-D(a))/86400000) : 0;
 const live = e => e.status!=="cancelled";
+const PROGRAMS = ["Alaska Atmos Rewards","American AAdvantage","Delta SkyMiles","United MileagePlus","Amex Membership Rewards","Chase Ultimate Rewards","Capital One Miles","Citi ThankYou Points","Air Canada Aeroplan","Air France-KLM Flying Blue","British Airways Avios","LATAM Pass","Aeromexico Club Premier","Singapore KrisFlyer","Marriott Bonvoy","Hilton Honors","World of Hyatt","IHG One Rewards"];
+const ptsFmt = n => Math.round(+n||0).toLocaleString("en-US");
+function approveExp(id, quiet){ const x=S.exps.get(id); if(!x||!x.review) return; x.review=false; x.updatedAt=new Date().toISOString(); saveDoc("expenses",id); if(!quiet){ render(); toast("Approved"); } }
+const blank = v => v==null || /^[\s\-–—]*$|^n\/?a$/i.test(String(v).trim());
+const parseDur = v => { if(blank(v)) return null; const t=String(v).toLowerCase().trim(); const c=t.match(/^(\d+):(\d{2})$/); if(c) return +c[1]*60 + +c[2];
+  const h=t.match(/(\d+)\s*h/), m=t.match(/(\d+)\s*m/); return (h||m) ? (h?+h[1]*60:0)+(m?+m[1]:0) : null; };
+const fmtDur = min => { if(min==null||isNaN(min)) return ""; const h=Math.floor(min/60), m=Math.round(min%60); return h ? (m?`${h}h ${m}m`:`${h}h`) : `${m}m`; };
+const localDiff = (a,b) => { if(!a||!b||a.length<16||b.length<16) return null; const x=Date.parse(a.slice(0,16)+":00Z"), y=Date.parse(b.slice(0,16)+":00Z"); return (isNaN(x)||isNaN(y)) ? null : Math.round((y-x)/60000); };
+function journeyMins(segs){ let tot=0; for(let i=0;i<segs.length;i++){ const d=parseDur(segs[i].duration); if(d==null) return null; tot+=d;
+  if(i<segs.length-1){ const l=localDiff(segs[i].arr,segs[i+1].dep); if(l==null||l<0) return null; tot+=l; } } return segs.length?tot:null; }
 
 function tripSpan(t){
   const ds=[t.start,t.end].filter(Boolean);
@@ -732,15 +778,17 @@ function tripItems(t){
   const items=[];
   expsFor(t.id).forEach(e=>{
     const c=!live(e);
+    const pushSegs=kind=>{ const segs=(e.segs||[]).filter(s=>s&&s.dep); if(!segs.length) return false; const tot=journeyMins(segs);
+      segs.forEach((s,i)=>{ items.push({kind,date:s.dep.slice(0,10),time:s.dep.slice(11,16),e,s,i,n:segs.length,c,tot});
+        if(i<segs.length-1){ const l=localDiff(s.arr,segs[i+1].dep); if(l!=null&&l>=0&&l<72*60) items.push({kind:"layover",date:(s.arr||s.dep).slice(0,10),time:(s.arr||s.dep).slice(11,16),place:s.toCity||s.to,min:l,mode:kind,e,c}); } });
+      return true; };
     if(e.category==="flight"){
-      const segs=(e.segs||[]).filter(s=>s&&s.dep);
-      if(segs.length) segs.forEach((s,i)=>items.push({kind:"flight",date:s.dep.slice(0,10),time:s.dep.slice(11,16),e,s,i,n:segs.length,c}));
-      else items.push({kind:"flight",date:e.startDate||e.date||t.start,time:"",e,c,loose:true});
+      if(!pushSegs("flight")) items.push({kind:"flight",date:e.startDate||e.date||t.start,time:"",e,c,loose:true});
     } else if(e.category==="hotel"){
       items.push({kind:"checkin",date:e.startDate||e.date||t.start,time:e.checkIn||"",e,c});
       if(e.endDate) items.push({kind:"checkout",date:e.endDate,time:e.checkOut||"",e,c});
-    } else if(e.category==="ground" && (e.startDate||e.date)){
-      items.push({kind:"ground",date:e.startDate||e.date,time:e.time||"",e,c});
+    } else if(e.category==="ground"){
+      if(!pushSegs("train") && (e.startDate||e.date)) items.push({kind:"ground",date:e.startDate||e.date,time:e.time||"",e,c});
     }
   });
   if(t.start) items.push({kind:"event",date:t.start,time:"",t});
@@ -749,9 +797,22 @@ function tripItems(t){
     if(isOpen(hStat(t))) items.push({kind:"miss",what:"hotel",date:addDays(t.start,-1),time:"99",t});
     if(isOpen(legStat(t,"ret"))) items.push({kind:"miss",what:"ret",date:t.end||t.start,time:"99",t});
   }
-  const order={checkout:0,flight:1,ground:2,event:3,checkin:4,miss:5};
+  const order={checkout:0,flight:1,train:1,layover:2,ground:2,event:3,checkin:4,miss:5};
   items.sort((a,b)=>(a.date||"").localeCompare(b.date||"") || (a.time||"50").localeCompare(b.time||"50") || order[a.kind]-order[b.kind]);
   return items;
+}
+function routeCard(it,e,cx){
+  const isT=it.kind==="train", s=it.s, dd=s.dep.slice(0,10), ad=(s.arr||"").slice(0,10), plus=ad&&ad!==dd?Math.round((D(ad)-D(dd))/86400000):0;
+  const dur=parseDur(s.duration);
+  const trav=(e.travelers||[]).map(firstName).join(", "), w=isT?"Leg":"Flight";
+  return `<div class="titem"><span class="ticon ${isT?"ground":"flight"}">${isT?IC.train:IC.flight}</span><div class="tcard flight${cx}" role="button" tabindex="0" data-act="open-exp" data-id="${esc(e.id)}">
+    <div class="tc-k">${esc([s.airline||e.vendor, s.flight].filter(x=>!blank(x)).join(" "))}${it.n>1?` · ${w} ${it.i+1} of ${it.n}`:""} ${tagHTML(e)}</div>
+    <div class="route"><div class="pt"><div class="tm">${fmtT(s.dep.slice(11,16))||"—"}</div><div class="ap${isT?" st":""}">${esc(s.from||"")}</div><div class="city">${esc(s.fromCity||"")}</div></div>
+      <div class="mid"><div class="track">${isT?IC.train:IC.flight}</div>${dur!=null?`<b class="dur">${fmtDur(dur)}</b>`:""}</div>
+      <div class="pt r"><div class="tm">${fmtT((s.arr||"").slice(11,16))||"—"}${plus>0?`<sup>+${plus}</sup>`:""}</div><div class="ap${isT?" st":""}">${esc(s.to||"")}</div><div class="city">${esc(s.toCity||"")}</div></div></div>
+    ${it.i===0&&it.n>1&&it.tot!=null?`<div class="tc-total">Total travel time <b>${fmtDur(it.tot)}</b> · ${it.n-1} ${it.n-1>1?"stops":"stop"}</div>`:""}
+    <div class="tc-meta">${[e.confirmation&&`<span>Confirmation <b class="mono">${esc(e.confirmation)}</b></span>`, !blank(s.seats)&&`<span>${isT?"Seat":"Seats"} <b>${esc(s.seats)}</b></span>`, !blank(s.cabin)&&`<span>${esc(s.cabin)}</span>`, !blank(s.terminal)&&`<span>${isT?"Platform":"Terminal"} <b>${esc(s.terminal)}</b></span>`, it.i===0&&+e.points>0&&`<span><b>${ptsFmt(e.points)}</b> ${esc(e.program||"points")}</span>`].filter(Boolean).join("")}</div>
+    ${trav?`<div class="tc-trav">${esc(trav)}</div>`:""}</div></div>`;
 }
 function tagHTML(e){ return `${e.leg?`<span class="tag">${LEGNAME[e.leg]||""}</span>`:""}${!live(e)?`<span class="tag cx">Cancelled</span>`:""}${e.review?`<span class="tag rv">Needs review</span>`:""}`; }
 function itemHTML(it){
@@ -771,23 +832,17 @@ function itemHTML(it){
       <div class="tc-k">Flight ${tagHTML(e)}</div><div class="tc-title">${esc(e.vendor||"Flight")}</div><div class="tc-sub">${esc(e.description||"")}</div>
       <div class="tc-meta">${e.confirmation?`<span>Confirmation <b class="mono">${esc(e.confirmation)}</b></span>`:""}</div>
       <div class="tc-hint">Tap to add flight numbers and times</div></div>`);
-    const s=it.s, dd=s.dep.slice(0,10), ad=(s.arr||"").slice(0,10), plus=ad&&ad!==dd?Math.round((D(ad)-D(dd))/86400000):0;
-    const trav=(e.travelers||[]).map(firstName).join(", ");
-    return wrap("flight","flight",`<div class="tcard flight${cx}" role="button" tabindex="0" data-act="open-exp" data-id="${esc(e.id)}">
-      <div class="tc-k">${esc([s.airline||e.vendor, s.flight].filter(Boolean).join(" "))}${it.n>1?` · Flight ${it.i+1} of ${it.n}`:""} ${tagHTML(e)}</div>
-      <div class="route"><div class="pt"><div class="tm">${fmtT(s.dep.slice(11,16))||"—"}</div><div class="ap">${esc(s.from||"")}</div><div class="city">${esc(s.fromCity||"")}</div></div>
-        <div class="mid"><div class="track">${IC.flight}</div><span>${esc(s.duration||"")}</span></div>
-        <div class="pt r"><div class="tm">${fmtT((s.arr||"").slice(11,16))||"—"}${plus>0?`<sup>+${plus}</sup>`:""}</div><div class="ap">${esc(s.to||"")}</div><div class="city">${esc(s.toCity||"")}</div></div></div>
-      <div class="tc-meta">${[e.confirmation&&`<span>Confirmation <b class="mono">${esc(e.confirmation)}</b></span>`, s.seats&&`<span>Seats <b>${esc(s.seats)}</b></span>`, s.cabin&&`<span>${esc(s.cabin)}</span>`, s.terminal&&`<span>Terminal <b>${esc(s.terminal)}</b></span>`].filter(Boolean).join("")}</div>
-      ${trav?`<div class="tc-trav">${esc(trav)}</div>`:""}</div>`);
+    return routeCard(it,e,cx);
   }
+  if(it.kind==="train") return routeCard(it,e,cx);
+  if(it.kind==="layover") return `<div class="titem lay"><span class="ticon lay">${IC.clock}</span><div class="laycard"><b>${fmtDur(it.min)}</b> ${it.mode==="train"?"connection":"layover"}${it.place?` in ${esc(it.place)}`:""}${it.min<(it.mode==="train"?8:60)?` <span class="due">· tight connection</span>`:""}</div></div>`;
   if(it.kind==="checkin"||it.kind==="checkout"){
     const isIn=it.kind==="checkin", n=nightsBetween(e.startDate,e.endDate), dl=(isIn&&e.cancelBy&&live(e))?daysUntil(e.cancelBy):null;
     return wrap("hotel","hotel",`<div class="tcard hotel${cx}" role="button" tabindex="0" data-act="open-exp" data-id="${esc(e.id)}">
       <div class="tc-k">${isIn?"Check in":"Check out"}${it.time?` · ${fmtT(it.time)}`:""} ${tagHTML(e)}</div>
       <div class="tc-title">${esc(e.vendor||"Hotel")}</div>
       ${e.address?`<div class="tc-sub">${esc(e.address)}</div>`:""}
-      ${isIn?`<div class="tc-meta">${[e.confirmation&&`<span>Confirmation <b class="mono">${esc(e.confirmation)}</b></span>`, n>0&&`<span>${n} night${n>1?"s":""} · until ${shortDay(e.endDate)}</span>`, +e.amount>0&&`<span><b class="mono">${money(e.amount,e.currency)}</b></span>`].filter(Boolean).join("")}</div>
+      ${isIn?`<div class="tc-meta">${[e.confirmation&&`<span>Confirmation <b class="mono">${esc(e.confirmation)}</b></span>`, n>0&&`<span>${n} night${n>1?"s":""} · until ${shortDay(e.endDate)}</span>`, +e.amount>0&&`<span><b class="mono">${money(e.amount,e.currency)}</b></span>`, +e.points>0&&`<span><b>${ptsFmt(e.points)}</b> ${esc(e.program||"points")}</span>`].filter(Boolean).join("")}</div>
         ${dl!=null?`<div class="tc-meta"><span class="${dl<=7?"due":""}">${dl<0?"Free cancellation ended "+fmtD(e.cancelBy):"Free cancellation until "+fmtD(e.cancelBy)}</span></div>`:""}
         ${(e.travelers||[]).length?`<div class="tc-trav">${esc(e.travelers.map(firstName).join(", "))}</div>`:""}`:""}</div>`);
   }
@@ -812,35 +867,41 @@ function openTrip(t){
       <div class="timeline">${[...days].map(([d,list])=>`<section class="tday"><h3 class="tday-h">${d?dayHead(d):"Date to be set"}</h3><div class="tday-items">${list.map(itemHTML).join("")}</div></section>`).join("")}</div>
       ${trav.length?`<div class="people"><p class="eyebrow">Travelers</p><p>${esc(trav.join(", "))}</p></div>`:""}
     </div>
-    <div class="mfoot"><button class="btn small" type="button" data-act="new-exp" data-tour="${esc(t.id)}" data-cat="flight">+ Flight</button><button class="btn small" type="button" data-act="new-exp" data-tour="${esc(t.id)}" data-cat="hotel">+ Hotel</button><button class="btn small" type="button" data-act="new-exp" data-tour="${esc(t.id)}" data-cat="ground">+ Uber / ground</button></div>`, "wide trip");
+    <div class="mfoot"><button class="btn small" type="button" data-act="new-exp" data-tour="${esc(t.id)}" data-cat="flight">+ Flight</button><button class="btn small" type="button" data-act="new-exp" data-tour="${esc(t.id)}" data-cat="hotel">+ Hotel</button><button class="btn small" type="button" data-act="new-exp" data-tour="${esc(t.id)}" data-cat="ground">+ Train / Uber</button></div>`, "wide trip");
 }
 
 /* flight segment editor */
-function segRowsHTML(segs){
+function segRowsHTML(segs,mode){
+  const g=mode==="ground", L=g?{n:"Leg",air:"Carrier",airPh:"Deutsche Bahn",fl:"Train / bus #",flPh:"ICE 513",seat:"Seat / coach",from:"From station",fromPh:"Frankfurt Hbf",to:"To station",toPh:"Stuttgart Hbf",cab:"Class",term:"Platform"}
+    :{n:"Flight",air:"Airline",airPh:"Alaska Airlines",fl:"Flight #",flPh:"AS 123",seat:"Seats",from:"From",fromPh:"SEA",to:"To",toPh:"GRU",cab:"Cabin",term:"Terminal"};
   return segs.map((s,i)=>`<div class="segrow">
-    <div class="segrow-h"><b>Flight ${i+1}</b>${segs.length>1?`<button type="button" class="btn small ghost danger" data-act="seg-rm" data-i="${i}">Remove</button>`:""}</div>
+    <div class="segrow-h"><b>${L.n} ${i+1}</b>${segs.length>1?`<button type="button" class="btn small ghost danger" data-act="seg-rm" data-i="${i}">Remove</button>`:""}</div>
     <div class="seggrid">
-      <label class="f s2">Airline<input id="seg${i}-airline" data-k="airline" value="${esc(s.airline||"")}" placeholder="Alaska Airlines"></label>
-      <label class="f">Flight #<input id="seg${i}-flight" data-k="flight" value="${esc(s.flight||"")}" placeholder="AS 123"></label>
-      <label class="f">Seats<input id="seg${i}-seats" data-k="seats" value="${esc(s.seats||"")}" placeholder="12A–12D"></label>
-      <label class="f">From<input id="seg${i}-from" data-k="from" value="${esc(s.from||"")}" placeholder="SEA" maxlength="4" class="iata"></label>
-      <label class="f">To<input id="seg${i}-to" data-k="to" value="${esc(s.to||"")}" placeholder="GRU" maxlength="4" class="iata"></label>
-      <label class="f">Cabin<input id="seg${i}-cabin" data-k="cabin" value="${esc(s.cabin||"")}" placeholder="Economy"></label>
-      <label class="f">Terminal<input id="seg${i}-terminal" data-k="terminal" value="${esc(s.terminal||"")}"></label>
+      <label class="f s2">${L.air}<input id="seg${i}-airline" data-k="airline" value="${esc(s.airline||"")}" placeholder="${L.airPh}"></label>
+      <label class="f">${L.fl}<input id="seg${i}-flight" data-k="flight" value="${esc(s.flight||"")}" placeholder="${L.flPh}"></label>
+      <label class="f">${L.seat}<input id="seg${i}-seats" data-k="seats" value="${esc(blank(s.seats)?"":s.seats)}"></label>
+      <label class="f${g?" s2":""}">${L.from}<input id="seg${i}-from" data-k="from" value="${esc(s.from||"")}" placeholder="${L.fromPh}" ${g?"":`maxlength="4" class="iata"`}></label>
+      <label class="f${g?" s2":""}">${L.to}<input id="seg${i}-to" data-k="to" value="${esc(s.to||"")}" placeholder="${L.toPh}" ${g?"":`maxlength="4" class="iata"`}></label>
+      <label class="f">${L.cab}<input id="seg${i}-cabin" data-k="cabin" value="${esc(blank(s.cabin)?"":s.cabin)}"></label>
+      <label class="f">${L.term}<input id="seg${i}-terminal" data-k="terminal" value="${esc(blank(s.terminal)?"":s.terminal)}"></label>
       <label class="f s2">Departs (local time)<input id="seg${i}-dep" data-k="dep" type="datetime-local" value="${esc(s.dep||"")}"></label>
       <label class="f s2">Arrives (local time)<input id="seg${i}-arr" data-k="arr" type="datetime-local" value="${esc(s.arr||"")}"></label>
-      <input type="hidden" data-k="fromCity" value="${esc(s.fromCity||"")}"><input type="hidden" data-k="toCity" value="${esc(s.toCity||"")}"><input type="hidden" data-k="duration" value="${esc(s.duration||"")}">
+      <label class="f">Duration<input id="seg${i}-duration" data-k="duration" value="${esc(s.duration||"")}" placeholder="2h 45m"></label>
+      <input type="hidden" data-k="fromCity" value="${esc(s.fromCity||"")}"><input type="hidden" data-k="toCity" value="${esc(s.toCity||"")}">
     </div></div>`).join("");
 }
+function segMode(){ const l=$("#seg-list"); return (l&&l.dataset.mode)||"flight"; }
 function readSegs(keepEmpty){
-  return [...document.querySelectorAll("#seg-list .segrow")].map(r=>{ const o={}; r.querySelectorAll("[data-k]").forEach(x=>{ const v=x.value.trim(); if(v) o[x.dataset.k]=v; });
-    if(o.from) o.from=o.from.toUpperCase(); if(o.to) o.to=o.to.toUpperCase(); return o; })
+  const fl=segMode()==="flight";
+  return [...document.querySelectorAll("#seg-list .segrow")].map(r=>{ const o={}; r.querySelectorAll("[data-k]").forEach(x=>{ const v=x.value.trim(); if(v&&!blank(v)) o[x.dataset.k]=v; });
+    if(fl){ if(o.from) o.from=o.from.toUpperCase(); if(o.to) o.to=o.to.toUpperCase(); }
+    const pd=parseDur(o.duration); if(pd!=null) o.duration=fmtDur(pd); return o; })
     .filter(o=>keepEmpty||o.from||o.to||o.flight||o.dep);
 }
 function detailsExtra(cat){
   if(cat==="flight"){ const segs=readSegs(false); return {segs, travelers:splitNames(val("e-trav"))}; }
   if(cat==="hotel") return {address:val("e-addr"), checkIn:val("e-cin"), checkOut:val("e-cout"), phone:val("e-phone"), travelers:splitNames(val("e-trav-h"))};
-  if(cat==="ground") return {time:val("e-time")};
+  if(cat==="ground") return {time:val("e-time"), segs:readSegs(false), travelers:splitNames(val("e-trav"))};
   return {};
 }
 
@@ -869,7 +930,7 @@ function openTour(id, view){
     <div class="mbody">
       ${travelBlock("flight")}${travelBlock("hotel")}
       <div class="fieldset"><div class="hd"><b>Expenses for this trip</b><button class="btn small" type="button" data-act="new-exp" data-tour="${esc(id)}">+ Add</button></div>
-        ${exps.length?exps.sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(e=>`<div class="prow" style="cursor:pointer" data-act="open-exp" data-id="${esc(e.id)}"><span class="catbadge">${CATLABEL[e.category]||"Other"}</span><span>${esc(e.vendor||"")}${e.status==="cancelled"?' <span class="nofile">Cancelled</span>':""}</span><span class="sub mono">${money(e.amount,e.currency)}</span></div>`).join(""):`<p class="hint">Nothing logged yet.</p>`}
+        ${exps.length?exps.sort((a,b)=>(a.date||"").localeCompare(b.date||"")).map(e=>`<div class="prow" style="cursor:pointer" data-act="open-exp" data-id="${esc(e.id)}"><span class="catbadge">${CATLABEL[e.category]||"Other"}</span><span>${esc(e.vendor||"")}${e.status==="cancelled"?' <span class="nofile">Cancelled</span>':""}</span><span class="sub mono">${money(e.amount,e.currency)}${+e.points>0?` + ${ptsFmt(e.points)} pts`:""}</span></div>`).join(""):`<p class="hint">Nothing logged yet.</p>`}
         ${exps.length?`<p class="hint">Total ${money(usdTotal(exps))}</p>`:""}</div>
       <details><summary class="hint" style="cursor:pointer">Edit event details</summary><div style="padding-top:12px">${tourForm(t)}</div></details>
       <div id="del-zone"></div>
@@ -959,14 +1020,16 @@ function openExp(id, presetTour, presetCat, presetLeg){
         <label class="f">Date<input id="e-date" type="date" value="${esc(e.date||"")}"></label>
         <div class="grid2" style="gap:8px"><label class="f">Amount<input id="e-amt" type="number" step="0.01" min="0" value="${esc(e.amount??"")}" placeholder="0.00"></label>
           <label class="f">Currency<select id="e-cur">${CURR.map(c=>`<option ${ (e.currency||"USD")===c?"selected":""}>${c}</option>`).join("")}</select></label></div>
+        <div class="grid2" style="gap:8px"><label class="f">Points / miles used<input id="e-pts" type="number" min="0" step="1" inputmode="numeric" value="${esc(e.points||"")}" placeholder="0"></label>
+          <label class="f">Program<input id="e-prog" list="prog-list" value="${esc(e.program||"")}" placeholder="Alaska Atmos Rewards"><datalist id="prog-list">${PROGRAMS.map(x=>`<option value="${esc(x)}">`).join("")}</datalist></label></div>
         <label class="f">Confirmation / order #<input id="e-conf" value="${esc(e.confirmation||"")}" class="mono"></label>
         <label class="f">Paid by<select id="e-paid">${PAYERS.map(p=>`<option ${e.paidBy===p?"selected":""}>${p}</option>`).join("")}</select></label>
         <label class="f">Starts / check-in<input id="e-start" type="date" value="${esc(e.startDate||"")}"></label>
         <label class="f">Ends / check-out<input id="e-end" type="date" value="${esc(e.endDate||"")}"></label>
-        <div class="fieldset" id="e-flight-wrap" style="grid-column:1/-1" ${e.category==="flight"?"":"hidden"}>
-          <div class="hd"><b>Flight details</b><span class="hint">Shown in the trip itinerary</span></div>
-          <div id="seg-list">${segRowsHTML((e.segs&&e.segs.length)?e.segs:[{}])}</div>
-          <div><button class="btn small" type="button" data-act="seg-add">+ Add connecting flight</button></div>
+        <div class="fieldset" id="e-flight-wrap" style="grid-column:1/-1" ${["flight","ground"].includes(e.category)?"":"hidden"}>
+          <div class="hd"><b id="seg-title">${e.category==="ground"?"Train, bus or transfer details":"Flight details"}</b><span class="hint" id="seg-hint">${e.category==="ground"?"Optional · for scheduled trains and buses":"Shown in the trip itinerary"}</span></div>
+          <div id="seg-list" data-mode="${e.category==="ground"?"ground":"flight"}">${segRowsHTML((e.segs&&e.segs.length)?e.segs:[{}], e.category==="ground"?"ground":"flight")}</div>
+          <div><button class="btn small" type="button" data-act="seg-add" id="seg-add">${e.category==="ground"?"+ Add another leg":"+ Add connecting flight"}</button></div>
           <label class="f">Travelers<input id="e-trav" value="${esc((e.travelers||[]).join(", "))}" placeholder="Steven Oono, Annabelle Oono, Kenji Oono"></label>
         </div>
         <div class="fieldset" id="e-hotel-wrap" style="grid-column:1/-1" ${e.category==="hotel"?"":"hidden"}>
@@ -1060,9 +1123,9 @@ async function saveExp(){
   }
   // pasted email text is kept on the expense itself so it's on file for taxes
   const emailText = val("email-text") ? val("email-text").slice(0,100000) : (d.e.emailText||"");
-  const doc={emailText, ...detailsExtra(val("e-cat")), review:false, source:d.e.source||"", status:val("e-status")||"active", cancelBy:["hotel","flight"].includes(val("e-cat"))?val("e-cancelby"):"", leg: val("e-cat")==="flight"?val("e-leg"):"",tournamentId:val("e-tour"),category:val("e-cat"),vendor:val("e-vendor"),description:val("e-desc"),date:val("e-date"),amount:Math.round(amt*100)/100,currency:val("e-cur")||"USD",
+  const doc={emailText, ...detailsExtra(val("e-cat")), points:Math.max(0,Math.round(+val("e-pts")||0)), program:+val("e-pts")>0?val("e-prog"):"", review:false, source:d.e.source||"", status:val("e-status")||"active", cancelBy:["hotel","flight"].includes(val("e-cat"))?val("e-cancelby"):"", leg: val("e-cat")==="flight"?val("e-leg"):"",tournamentId:val("e-tour"),category:val("e-cat"),vendor:val("e-vendor"),description:val("e-desc"),date:val("e-date"),amount:Math.round(amt*100)/100,currency:val("e-cur")||"USD",
     confirmation:val("e-conf"),paidBy:val("e-paid"),startDate:val("e-start"),endDate:val("e-end"),notes:val("e-notes"),receipts,updatedAt:new Date().toISOString(),createdAt:d.e.createdAt||new Date().toISOString()};
-  if(doc.category==="flight"&&(doc.segs||[]).length){ const sg=doc.segs, lst=sg[sg.length-1]; if(!doc.startDate&&sg[0].dep) doc.startDate=sg[0].dep.slice(0,10); if(!doc.endDate&&(lst.arr||lst.dep)) doc.endDate=(lst.arr||lst.dep).slice(0,10); }
+  if((doc.category==="flight"||doc.category==="ground")&&(doc.segs||[]).length){ const sg=doc.segs, lst=sg[sg.length-1]; if(!doc.startDate&&sg[0].dep) doc.startDate=sg[0].dep.slice(0,10); if(!doc.endDate&&(lst.arr||lst.dep)) doc.endDate=(lst.arr||lst.dep).slice(0,10); }
   const id=d.id||d.newId||uid();
   S.exps.set(id,{id,...doc});
   if(S.db) saveDoc("expenses",id);
@@ -1090,9 +1153,9 @@ function viewFile(src,type){
 }
 
 async function exportCSV(){
-  const rows=[["Date","Tournament","Tournament dates","Category","Vendor","Description","Amount","Currency","Paid by","Confirmation","Travel start","Travel end","Receipt files","Email on file","Notes","Status"]];
+  const rows=[["Date","Tournament","Tournament dates","Category","Vendor","Description","Amount","Currency","Paid by","Confirmation","Travel start","Travel end","Receipt files","Email on file","Notes","Status","Points used","Points program"]];
   [...S.exps.values()].sort((a,b)=>(a.date||"").localeCompare(b.date||"")).forEach(e=>{ const t=S.tours.get(e.tournamentId)||{};
-    rows.push([e.date,t.name||"Season / general",t.start?`${t.start} to ${t.end}`:"",(CATLABEL[e.category]||e.category)+(e.category==="flight"&&e.leg?` (${LEGNAME[e.leg]})`:""),e.vendor,e.description,e.amount,e.currency||"USD",e.paidBy,e.confirmation,e.startDate,e.endDate,(e.receipts||[]).length,e.emailText?"yes":"",e.notes,e.status==="cancelled"?"Cancelled":"Active"]); });
+    rows.push([e.date,t.name||"Season / general",t.start?`${t.start} to ${t.end}`:"",(CATLABEL[e.category]||e.category)+(e.category==="flight"&&e.leg?` (${LEGNAME[e.leg]})`:""),e.vendor,e.description,e.amount,e.currency||"USD",e.paidBy,e.confirmation,e.startDate,e.endDate,(e.receipts||[]).length,e.emailText?"yes":"",e.notes,e.status==="cancelled"?"Cancelled":"Active",+e.points||"",e.points?e.program||"":""]); });
   const csv=rows.map(r=>r.map(c=>{ const s=String(c??""); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }).join(",")).join("\n");
   const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download=`tournament-expenses-${todayISO()}.csv`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),5000); toast("Exported");
@@ -1104,6 +1167,7 @@ document.addEventListener("click",ev=>{
   const go=ev.target.closest("[data-tabgo]"); if(go){ setTab(go.dataset.tabgo); return; }
   const fb=ev.target.closest("[data-filt]"); if(fb){ S.filt=fb.dataset.filt; try{localStorage.setItem("tc-filt",S.filt);}catch(e){} renderToolbar(); render(); return; }
   if(ev.target.matches("[data-scrim]")){ closeModal(); return; }
+  if(ev.target.closest("[data-noopen]")) return;
   const a=ev.target.closest("[data-act]"); if(!a) return;
   const id=a.dataset.id, act=a.dataset.act;
   if(S.readOnly && ["plan","reg","save-new-tour","save-tour","log-fare","save-exp","del-tour-yes","del-exp-yes","imp-save"].includes(act)){ toast("You can view this tracker but not edit it."); return; }
@@ -1113,8 +1177,8 @@ document.addEventListener("click",ev=>{
     case "open-tour": openTour(id, a.dataset.view); break;
     case "tview": openTour(S.tourOpen, a.dataset.v); break;
     case "toggle-past": S.showPast=!S.showPast; render(); break;
-    case "seg-add": { const sg=readSegs(true); const last=sg[sg.length-1]||{}; sg.push({airline:last.airline||"", from:last.to||""}); $("#seg-list").innerHTML=segRowsHTML(sg); break; }
-    case "seg-rm": { const sg=readSegs(true); sg.splice(+a.dataset.i,1); $("#seg-list").innerHTML=segRowsHTML(sg.length?sg:[{}]); break; }
+    case "seg-add": { const sg=readSegs(true); const last=sg[sg.length-1]||{}; sg.push({airline:last.airline||"", from:last.to||""}); $("#seg-list").innerHTML=segRowsHTML(sg,segMode()); break; }
+    case "seg-rm": { const sg=readSegs(true); sg.splice(+a.dataset.i,1); $("#seg-list").innerHTML=segRowsHTML(sg.length?sg:[{}],segMode()); break; }
     case "save-tour": saveTour(id); break;
     case "log-fare": logFare(id,a.dataset.k); break;
     case "plan": { const t=S.tours.get(id); patchTour(id,{plan:plan(t)===a.dataset.v?"none":a.dataset.v}); break; }
@@ -1141,13 +1205,22 @@ document.addEventListener("click",ev=>{
     case "csv": exportCSV(); break;
     case "review": S.spendReview=true; S.spendQ=""; S.spendTour=""; S.spendCat=""; setTab("spend"); break;
     case "review-filter": S.spendReview=!S.spendReview; renderToolbar(); render(); break;
+    case "approve": approveExp(id); break;
+    case "approve-all": S.apConfirm=true; render(); break;
+    case "approve-all-no": S.apConfirm=false; render(); break;
+    case "approve-all-yes": { const ids=filteredExps().filter(e=>e.review).map(e=>e.id); ids.forEach(x=>approveExp(x,true)); S.apConfirm=false; render(); toast(`Approved ${ids.length}`); break; }
   }
 });
 document.addEventListener("change",ev=>{
   const el=ev.target;
+  if(el.matches("[data-inl]")){ const x=S.exps.get(el.dataset.id); if(!x) return; if(el.dataset.inl==="tour") x.tournamentId=el.value; else x.category=el.value;
+    x.updatedAt=new Date().toISOString(); saveDoc("expenses",x.id); render(); toast(el.dataset.inl==="tour"?"Tournament set":"Category set"); return; }
   if(el.matches('select[data-act="status"]')){ if(S.readOnly){toast("You can view this tracker but not edit it.");return;}
     if(el.dataset.leg) patchTour(el.dataset.id,{flight:{legs:{[el.dataset.leg]:el.value}}}); else patchTour(el.dataset.id,{[el.dataset.k]:{status:el.value}}); }
-  if(el.id==="e-cat"){ [["#e-flight-wrap","flight"],["#e-hotel-wrap","hotel"],["#e-time-wrap","ground"]].forEach(([q,c])=>{ const x=$(q); if(x) x.hidden=el.value!==c; }); const w=$("#e-leg-wrap"); if(w) w.hidden=el.value!=="flight"; const c=$("#e-cxl-wrap"); if(c) c.hidden=!["hotel","flight"].includes(el.value); }
+  if(el.id==="e-cat"){ [["#e-hotel-wrap","hotel"],["#e-time-wrap","ground"]].forEach(([q,c])=>{ const x=$(q); if(x) x.hidden=el.value!==c; });
+    { const fw=$("#e-flight-wrap"), sl=$("#seg-list"); if(fw){ fw.hidden=!["flight","ground"].includes(el.value); const m=el.value==="ground"?"ground":"flight";
+      if(sl&&sl.dataset.mode!==m&&!fw.hidden){ const sg=readSegs(true); sl.dataset.mode=m; sl.innerHTML=segRowsHTML(sg.length?sg:[{}],m);
+        $("#seg-title").textContent=m==="ground"?"Train, bus or transfer details":"Flight details"; $("#seg-hint").textContent=m==="ground"?"Optional · for scheduled trains and buses":"Shown in the trip itinerary"; $("#seg-add").textContent=m==="ground"?"+ Add another leg":"+ Add connecting flight"; } } } const w=$("#e-leg-wrap"); if(w) w.hidden=el.value!=="flight"; const c=$("#e-cxl-wrap"); if(c) c.hidden=!["hotel","flight"].includes(el.value); }
   if(el.id==="sp-tour"){ S.spendTour=el.value; render(); }
   if(el.id==="sp-cat"){ S.spendCat=el.value; render(); }
 });

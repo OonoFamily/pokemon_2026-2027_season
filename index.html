@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Tournament Circuit 2026–27</title>
+<title>Oono&#39;s Tracker</title>
+<link rel="icon" type="image/png" href="icon-64.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oono&#39;s Tracker">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#EEF1F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1322" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -47,9 +56,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* header */
 .top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px}
 .brand{display:flex;align-items:center;gap:14px}
-.mark{width:44px;height:44px;border-radius:50%;flex:none;position:relative;background:var(--accent);overflow:hidden;box-shadow:inset 0 0 0 3px var(--ink)}
-.mark::before{content:"";position:absolute;inset:0;top:50%;background:var(--surface);border-top:3px solid var(--ink)}
-.mark::after{content:"";position:absolute;width:14px;height:14px;left:15px;top:15px;border-radius:50%;background:var(--surface);box-shadow:0 0 0 3px var(--ink)}
+.mark{width:48px;height:48px;border-radius:13px;flex:none;display:block;box-shadow:0 2px 8px rgba(62,14,150,.35)}
+.authcard .mark{width:64px;height:64px;border-radius:17px}
 .top h1{font-size:clamp(26px,4vw,34px);font-weight:800}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:9px 16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
@@ -181,6 +189,16 @@ tr.rvrow td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
 .rvcell{white-space:nowrap;text-align:right}
 .btn.ok{background:var(--ok);border-color:var(--ok);color:var(--surface)}
 .btn.ok:hover{filter:brightness(1.08)}
+.csvbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:14px;padding:4px 0}
+.ck{display:inline-flex;gap:6px;align-items:center;font-size:13px;cursor:pointer}
+.csvlist{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow-y:auto;padding-right:2px}
+.csvrow{display:grid;grid-template-columns:auto minmax(0,1fr) 150px 210px 90px;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.csvrow.on{border-color:color-mix(in srgb,var(--ok) 55%,var(--line));background:var(--ok-soft)}
+.csvrow .cmain{display:flex;flex-direction:column;min-width:0}
+.csvrow .cmain .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csvrow .camt{text-align:right}
+.csvrow .inl{max-width:none;width:100%}
+@media (max-width:700px){.csvrow{grid-template-columns:auto minmax(0,1fr) auto}.csvrow .inl{grid-column:2/-1}}
 .apall{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--gold-soft);border-radius:var(--r);padding:10px 14px;font-size:14px}
 .pts{display:block;font-size:12px;color:var(--accent);font-weight:600}
 .ptlist{display:flex;flex-direction:column}
@@ -346,8 +364,8 @@ label.f textarea{min-height:70px;resize:vertical}
 <div id="auth-root"></div>
 <div class="wrap" id="app" hidden>
   <header class="top">
-    <div class="brand"><span class="mark" aria-hidden="true"></span>
-      <div><p class="eyebrow">Championship Series · 2026–27 season</p><h1>Tournament Circuit</h1></div>
+    <div class="brand"><img class="mark" src="icon-192.png" alt="" width="48" height="48">
+      <div><p class="eyebrow">Championship Series · 2026–27 season</p><h1>Oono&#39;s Tracker</h1></div>
     </div>
     <div class="actions">
       <button class="btn ghost" data-act="signout" type="button">Sign out</button>
@@ -484,7 +502,7 @@ function renderToolbar(){
       <select class="sel" id="sp-tour" aria-label="Tournament"><option value="">All tournaments</option><option value="__general" ${S.spendTour==="__general"?"selected":""}>Season / general</option>${tourList().filter(t=>expsFor(t.id).length).map(t=>`<option value="${esc(t.id)}" ${S.spendTour===t.id?"selected":""}>${esc(t.name)}</option>`).join("")}</select>
       <select class="sel" id="sp-cat" aria-label="Category"><option value="">All categories</option>${CATS.map(([k,l])=>`<option value="${k}" ${S.spendCat===k?"selected":""}>${l}</option>`).join("")}</select>
       ${[...S.exps.values()].some(e=>e.review)?`<button class="chip" type="button" data-act="review-filter" aria-pressed="${!!S.spendReview}">Needs review</button>`:""}
-      <span class="spacer"></span>${S.downloads?`<button class="btn small" type="button" data-act="csv">Export for taxes (CSV)</button>`:""}`;
+      <span class="spacer"></span><button class="btn small" type="button" data-act="card-import">Import card CSV</button>${S.downloads?`<button class="btn small" type="button" data-act="csv">Export for taxes (CSV)</button>`:""}`;
   }
 }
 
@@ -651,7 +669,7 @@ function spendView(){
         <td>${e.review?`<select class="inl${e.tournamentId?"":" warnsel"}" data-inl="tour" data-id="${esc(e.id)}" data-noopen aria-label="Tournament">${expOptionsTours(e.tournamentId)}</select>`
           :esc(e.tournamentId?((S.tours.get(e.tournamentId)||{}).name||"—"):"Season / general")}</td>
         <td>${esc(e.paidBy||"")}</td><td class="amt">${money(e.amount,e.currency)}${+e.points>0?`<span class="pts">+ ${ptsFmt(e.points)} pts</span>`:""}</td>
-        <td>${hasReceipt(e)?`<div class="thumbs">${(e.receipts||[]).slice(0,3).map(thumb).join("")}${e.emailText?`<span class="thumb">EMAIL</span>`:""}</div>`:`<span class="nofile">missing</span>`}</td>
+        <td>${hasReceipt(e)?`<div class="thumbs">${(e.receipts||[]).slice(0,3).map(thumb).join("")}${e.emailText?`<span class="thumb">EMAIL</span>`:""}${e.source==="card"?`<span class="thumb">CARD</span>`:""}</div>`:`<span class="nofile">missing</span>`}</td>
         <td class="rvcell">${e.review?`<button class="btn small ok" type="button" data-act="approve" data-id="${esc(e.id)}">✓ Approve</button>`:""}</td></tr>`).join("")}
       ${!list.length?`<tr><td colspan="8" class="hint">No expenses match these filters.</td></tr>`:""}
     </tbody></table></div>`;
@@ -747,6 +765,97 @@ function countdownText(sp){ if(!sp.start) return ""; const a=daysUntil(sp.start)
 function tripTravelers(t){ const set=new Map(); expsFor(t.id).filter(live).forEach(e=>(e.travelers||[]).forEach(n=>{ const k=firstName(n); if(k) set.set(k.toLowerCase(),k); })); return [...set.values()]; }
 const hueOf = s => { let h=0; for(const c of String(s)) h=(h*31+c.charCodeAt(0))%360; return h; };
 
+/* ---------- credit-card statement import ---------- */
+const FOOD_RX=/uber\s*\*?\s*eats|doordash|grubhub|postmates|ifood|rappi|restaura|caf[eé]|coffee|starbucks|espresso|bakery|padaria|boulangerie|pizza|burger|grill|kitchen|bistro|brasserie|trattoria|diner|\bdeli\b|sushi|ramen|noodle|taco|taqueria|\bbbq\b|steak|chicken|wings|subway|mcdonald|wendy|chipotle|panera|panda express|in-n-out|five guys|shake shack|dunkin|tim hortons|\bpret\b|\bbar\b|\bpub\b|brew|tst\*|eatery|cantina|churrasc|lanchonete|gelato|ice cream|donut|bagel|juice|smoothie|boba|bubble tea|food|snack|lounge/i;
+const GROUND_RX=/\buber\b(?!\s*\*?\s*eats)|\blyft\b|taxi|\bcab\b|parking|\bpark\b|transit|metro|\brail|train|amtrak|bolt\.eu|99app|cabify|didi|\bgrab\b|\btoll|airport express|hertz|avis|enterprise rent|national car|budget rent|sixt|bahn|eurostar|sncf|trenitalia|\bado\b/i;
+function parseCSV(text){
+  const rows=[]; let row=[], f="", q=false;
+  for(let i=0;i<text.length;i++){ const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
+    else if(c==='"') q=true; else if(c===','){ row.push(f); f=""; }
+    else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(f); rows.push(row); row=[]; f=""; }
+    else f+=c; }
+  if(f!==""||row.length){ row.push(f); rows.push(row); }
+  return rows.filter(r=>r.some(x=>String(x).trim()!==""));
+}
+function csvDate(v){ const t=String(v||"").trim(); let m=t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;
+  m=t.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if(m){ let y=+m[3]; if(y<100) y+=2000; return `${y}-${m[1].padStart(2,"0")}-${m[2].padStart(2,"0")}`; } return ""; }
+function csvNum(v){ let t=String(v==null?"":v).replace(/[$,\s]/g,""); if(!t) return null; const neg=/^\(.*\)$/.test(t)||t.startsWith("-"); const n=parseFloat(t.replace(/[()\-+]/g,"")); return isNaN(n)?null:(neg?-n:n); }
+function cleanMerchant(d){ let t=String(d||"").replace(/\s+/g," ").trim();
+  if(/uber\s*\*?\s*eats/i.test(t)) return "Uber Eats"; if(/^(uber|ubr)\b/i.test(t)) return "Uber"; if(/^lyft\b/i.test(t)) return "Lyft"; if(/^(doordash|dd\s*\*)/i.test(t)) return "DoorDash";
+  t=t.replace(/^(TST\*|SQ \*|SQ\*|SP \*|SP\*|PY \*|PAYPAL \*|DD \*|DD\*|DOORDASH\*|UBER \*|UBR\*|LYFT \*|CKO\*|IZ \*|PP\*)\s*/i,(m)=>/uber|lyft|doordash|dd/i.test(m)?m.replace(/[*\s]+$/,"")+" ":"");
+  t=t.replace(/\s{2,}.*$/,"").replace(/\s#?\d{4,}.*$/,"").replace(/\s+(WA|CA|NV|GA|TX|IL|WI|NY|FL)\s*$/i,"").trim();
+  return t.toLowerCase().replace(/\b([a-z])/g,c=>c.toUpperCase()).slice(0,60) || String(d||"").slice(0,60); }
+function readCardCSV(text){
+  const rows=parseCSV(String(text).replace(/^\uFEFF/,""));
+  const hi=rows.findIndex((r,i)=>i<20&&r.some(c=>/date/i.test(c))&&r.some(c=>/amount|debit|charge/i.test(c)));
+  if(hi<0) throw new Error("Couldn't find Date and Amount columns. Download the statement as CSV (not PDF or Excel) and try again.");
+  const H=rows[hi].map(h=>String(h).trim().toLowerCase());
+  const col=(...res)=>{ for(const re of res){ const i=H.findIndex(h=>re.test(h)); if(i>=0) return i; } return -1; };
+  const iD=col(/^transaction date$/,/^trans\.? date$/,/^date$/,/date/), iDesc=col(/^description$/,/^merchant/,/payee/,/^name$/,/description|merchant|details/),
+        iAmt=col(/^amount$/,/amount/), iDeb=col(/^debit/,/charge/), iCat=col(/categor/);
+  const body=rows.slice(hi+1).map(r=>({date:csvDate(r[iD]), desc:String(r[iDesc]||"").trim(), cat:iCat>=0?String(r[iCat]||""):"", amt:iAmt>=0?csvNum(r[iAmt]):null, deb:iDeb>=0?csvNum(r[iDeb]):null})).filter(r=>r.date&&r.desc);
+  // charges positive or negative? decide from rows that aren't payments
+  let sign=1; if(iDeb<0){ const v=body.filter(r=>r.amt!=null&&!/payment|thank you|autopay|credit card payment/i.test(r.desc)); const neg=v.filter(r=>r.amt<0).length; if(neg>v.length/2) sign=-1; }
+  return body.map(r=>{ const charge=iDeb>=0&&r.deb!=null? Math.abs(r.deb) : (r.amt!=null? sign*r.amt : null); return {...r, charge}; })
+    .filter(r=>r.charge!=null&&r.charge>0&&!/payment|thank you|autopay/i.test(r.desc));
+}
+function guessCat(r){ const c=r.cat.toLowerCase();
+  if(/restaurant|dining|food|drink|coffee|bar|fast food|grocer|supermarket/.test(c)) return "meals";
+  if(/transport|taxi|rideshare|parking|ground|transit|rail|car rental/.test(c)) return "ground";
+  if(GROUND_RX.test(r.desc)) return "ground"; if(FOOD_RX.test(r.desc)) return "meals"; return "other"; }
+function tripForDate(d){ const {up,past}=tripsList(); let best=null, bd=1e9;
+  [...up,...past].forEach(({t,sp})=>{ if(!sp.start) return; const a=addDays(sp.start,-1), b=addDays(sp.end||sp.start,1); if(d>=a&&d<=b){ const mid=Math.abs(nightsBetween(sp.start,d)); if(mid<bd){ bd=mid; best=t.id; } } });
+  return best||""; }
+const vkey = v => String(v||"").toLowerCase().replace(/^(tst|sq|sp|py|dd|ubr)\W*/,"").replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>2&&!/^(the|and|inc|llc|com|www)$/.test(w));
+function isDupTxn(d,amt,raw){ const k=vkey(raw);
+  return [...S.exps.values()].some(e=>{ if(!live(e)||!e.date) return false; const dd=Math.abs(nightsBetween(e.date,d)); if(dd>3) return false; const ea=+e.amount||0;
+    if((e.currency||"USD")==="USD"&&Math.abs(ea-amt)<0.011) return true;                      // same amount within 3 days
+    const ek=vkey(e.vendor+" "+(e.description||"")); const same=k.some(w=>ek.includes(w));
+    if(same&&dd<=2&&(e.currency||"USD")!=="USD") return true;                                  // same merchant, logged in another currency
+    return same&&dd<=2&&ea>0&&amt>=ea*0.97&&amt<=ea*1.35; }); }                               // same merchant, card total incl. tip
+function openCardImport(){
+  S.csv={rows:[],onlyTrips:true,showOther:false,showDup:false,file:""};
+  openModal(`<div class="mhead"><div><p class="eyebrow">Spending &amp; receipts</p><h2>Import card transactions</h2></div><button class="btn small ghost" data-act="close" type="button">Close</button></div>
+    <div class="mbody">
+      <p class="hint">On your card's website, download the statement as a <b>CSV</b> file (Amex, Chase, Alaska Visa, Capital One and most banks offer Download → CSV), then choose it below. Food and rides charged during your tournament trips are picked out and matched to the trip by date. Nothing is saved until you click Import.</p>
+      <div class="grid2"><label class="f">Statement file (.csv)<input type="file" id="csv-file" accept=".csv,text/csv"></label>
+        <div class="grid2" style="gap:8px"><label class="f">Paid by<select id="csv-payer">${PAYERS.map(x=>`<option>${x}</option>`).join("")}</select></label><label class="f">Card<input id="csv-card" placeholder="Amex Platinum"></label></div></div>
+      <div id="csv-out"></div></div>
+    <div class="mfoot"><button class="btn" data-act="close" type="button">Cancel</button><button class="btn primary" id="csv-go" data-act="csv-import" type="button" disabled>Import</button></div>`, "wide");
+  $("#csv-file").addEventListener("change",async ev=>{ const f=ev.target.files[0]; if(!f) return; try{
+      const txns=readCardCSV(await f.text());
+      S.csv.file=f.name;
+      S.csv.rows=txns.map(r=>{ const cat=guessCat(r), tid=tripForDate(r.date), dup=isDupTxn(r.date,r.charge,r.desc);
+        return {date:r.date, raw:r.desc, vendor:cleanMerchant(r.desc), amount:Math.round(r.charge*100)/100, cat, tid, dup, sel:(cat!=="other")&&!!tid&&!dup}; })
+        .sort((a,b)=>a.date.localeCompare(b.date));
+      renderCardImport(); }
+    catch(e){ $("#csv-out").innerHTML=`<p class="notice">${esc(e.message||"Couldn't read that file.")}</p>`; } });
+}
+function renderCardImport(){
+  const c=S.csv, out=$("#csv-out"); if(!out) return;
+  const vis=c.rows.map((r,i)=>({r,i})).filter(({r})=>(c.showOther||r.cat!=="other")&&(!c.onlyTrips||r.tid)&&(c.showDup||!r.dup)); const nd=c.rows.filter(r=>r.dup).length;
+  const n=c.rows.filter(r=>r.sel).length, tot=c.rows.filter(r=>r.sel).reduce((a,r)=>a+r.amount,0);
+  out.innerHTML=`<div class="csvbar"><span><b>${c.rows.length}</b> charges in ${esc(c.file)} · <b>${n}</b> selected (${money(tot)})${nd?` · ${nd} already in tracker, hidden`:""}</span><span class="spacer"></span>
+      <label class="ck"><input type="checkbox" id="csv-only" ${c.onlyTrips?"checked":""}> Only during trips</label>
+      <label class="ck"><input type="checkbox" id="csv-other" ${c.showOther?"checked":""}> Show other charges</label>${nd?`<label class="ck"><input type="checkbox" id="csv-dup" ${c.showDup?"checked":""}> Show ${nd} already in tracker</label>`:""}</div>
+    ${vis.length?`<div class="csvlist">${vis.map(({r,i})=>`<div class="csvrow${r.sel?" on":""}">
+        <input type="checkbox" data-csv="sel" data-i="${i}" ${r.sel?"checked":""} aria-label="Import ${esc(r.vendor)}">
+        <div class="cmain"><b>${esc(r.vendor)}</b><span class="sub">${fmtD(r.date,{month:"short",day:"numeric"})} · ${esc(r.raw)}</span>${r.dup?`<span class="tag cx">Looks already logged</span>`:""}</div>
+        <select class="inl" data-csv="cat" data-i="${i}" aria-label="Category">${CATS.map(([k,l])=>`<option value="${k}" ${r.cat===k?"selected":""}>${l}</option>`).join("")}</select>
+        <select class="inl${r.tid?"":" warnsel"}" data-csv="tid" data-i="${i}" aria-label="Tournament">${expOptionsTours(r.tid)}</select>
+        <span class="mono camt">${money(r.amount)}</span></div>`).join("")}</div>`
+      :`<p class="hint">No ${c.showOther?"":"food or ride "}charges ${c.onlyTrips?"during your trips ":""}in this file.${c.onlyTrips?" Untick “Only during trips” to see everything.":""}</p>`}`;
+  const go=$("#csv-go"); if(go){ go.disabled=!n; go.textContent=n?`Import ${n}`:"Import"; }
+}
+function importCardRows(){
+  const c=S.csv; if(!c) return; const payer=val("csv-payer")||PAYERS[0], card=val("csv-card"); let n=0;
+  c.rows.filter(r=>r.sel).forEach(r=>{ const id=uid();
+    const doc={category:r.cat, vendor:r.vendor, description:r.raw, date:r.date, amount:r.amount, currency:"USD", paidBy:payer, tournamentId:r.tid||"",
+      notes:card?`Charged to ${card}`:"Imported from card statement", status:"active", source:"card", receipts:[], review:false, createdAt:new Date().toISOString()};
+    S.exps.set(id,{id,...doc}); saveDoc("expenses",id); n++; });
+  S.csv=null; closeModal(); render(); toast(`Imported ${n} charge${n===1?"":"s"}`);
+}
 function tripsList(){
   const has = t => plan(t)==="committed" || expsFor(t.id).some(e=>live(e)&&["flight","hotel"].includes(e.category));
   const all=tourList().filter(has).map(t=>({t,sp:tripSpan(t)}));
@@ -1056,7 +1165,7 @@ function openExp(id, presetTour, presetCat, presetLeg){
   ["dragleave","drop"].forEach(n=>drop.addEventListener(n,ev=>{ev.preventDefault();drop.classList.remove("over");}));
   drop.addEventListener("drop",ev=>addFiles(ev.dataTransfer.files));
 }
-const hasReceipt = e => (e.receipts||[]).length>0 || !!e.emailText;
+const hasReceipt = e => (e.receipts||[]).length>0 || !!e.emailText || e.source==="card";
 function addFiles(list){ if(!S.draft) return; for(const f of list||[]){ if(!/^image\/|application\/pdf/.test(f.type)){ toast("Use a photo, screenshot or PDF."); continue; } if(f.size>20*1024*1024){ toast(f.name+" is over 20 MB."); continue; } S.draft.newFiles.push({file:f,url:URL.createObjectURL(f)}); } renderFiles(); renderAI(); }
 function renderFiles(){
   const d=S.draft; if(!d) return;
@@ -1203,6 +1312,8 @@ document.addEventListener("click",ev=>{
     case "del-tour-yes": delTour(S.pendingDel); break;
     case "del-cancel": $("#del-zone").innerHTML=""; break;
     case "csv": exportCSV(); break;
+    case "card-import": openCardImport(); break;
+    case "csv-import": importCardRows(); break;
     case "review": S.spendReview=true; S.spendQ=""; S.spendTour=""; S.spendCat=""; setTab("spend"); break;
     case "review-filter": S.spendReview=!S.spendReview; renderToolbar(); render(); break;
     case "approve": approveExp(id); break;
@@ -1213,6 +1324,11 @@ document.addEventListener("click",ev=>{
 });
 document.addEventListener("change",ev=>{
   const el=ev.target;
+  if(el.matches("[data-csv]")&&S.csv){ const r=S.csv.rows[+el.dataset.i]; if(!r) return; const k=el.dataset.csv; r[k]=k==="sel"?el.checked:el.value;
+    if(k!=="sel") r.sel=true; renderCardImport(); return; }
+  if(el.id==="csv-only"&&S.csv){ S.csv.onlyTrips=el.checked; renderCardImport(); return; }
+  if(el.id==="csv-other"&&S.csv){ S.csv.showOther=el.checked; renderCardImport(); return; }
+  if(el.id==="csv-dup"&&S.csv){ S.csv.showDup=el.checked; renderCardImport(); return; }
   if(el.matches("[data-inl]")){ const x=S.exps.get(el.dataset.id); if(!x) return; if(el.dataset.inl==="tour") x.tournamentId=el.value; else x.category=el.value;
     x.updatedAt=new Date().toISOString(); saveDoc("expenses",x.id); render(); toast(el.dataset.inl==="tour"?"Tournament set":"Category set"); return; }
   if(el.matches('select[data-act="status"]')){ if(S.readOnly){toast("You can view this tracker but not edit it.");return;}
@@ -1239,7 +1355,7 @@ function showSetup(){ $("#app").hidden=true; $("#auth-root").innerHTML=`<div cla
   <button class="btn primary" id="cfg-go" type="button">Connect</button></div>`;
   $("#cfg-go").onclick=()=>{ try{ localStorage.setItem("tc-sb-url",val("cfg-url")); localStorage.setItem("tc-sb-key",val("cfg-key")); }catch(e){} location.reload(); }; }
 function showLogin(msg=""){ $("#app").hidden=true; $("#auth-root").innerHTML=`<form class="authcard" id="login" novalidate>
-  <span class="mark" aria-hidden="true"></span><p class="eyebrow">Championship Series · 2026–27</p><h1>Tournament Circuit</h1>
+  <img class="mark" src="icon-192.png" alt="" width="48" height="48"><p class="eyebrow">Championship Series · 2026–27</p><h1>Oono&#39;s Tracker</h1>
   <label class="f">Email<input id="li-email" type="email" autocomplete="username" required></label>
   <label class="f">Password<input id="li-pass" type="password" autocomplete="current-password" required></label>
   <button class="btn primary" type="submit" id="li-go">Sign in</button><p class="hint" id="li-msg">${esc(msg)}</p></form>`;

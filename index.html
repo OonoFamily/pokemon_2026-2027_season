@@ -349,6 +349,10 @@ label.f textarea{min-height:70px;resize:vertical}
 .preview-list{display:flex;flex-direction:column;gap:6px;max-height:360px;overflow-y:auto}
 .prow{display:flex;gap:10px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:14px}
 .prow .sub{margin-left:auto}
+.conf{color:inherit;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;display:inline-flex;align-items:center;gap:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.conf.strong{font-weight:700}
+.conf svg{opacity:.6;flex:none}
+.conf:hover{color:var(--accent)}
 .confirm{display:flex;gap:8px;align-items:center;background:var(--warn-soft);border-radius:10px;padding:10px 12px;font-size:13px;flex-wrap:wrap}
 .lightbox img{max-width:100%;border-radius:8px;display:block;margin:0 auto}
 
@@ -435,6 +439,40 @@ const money = (n,c="USD") => { if(n==null||n==="") return ""; try{ return new In
 const money0 = n => new Intl.NumberFormat("en-US",{style:"currency",currency:"USD",maximumFractionDigits:0}).format(n||0);
 const slug = s => String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
 const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* Confirmation codes → open the company's "find my trip" page (or its app, if installed) with the code copied */
+const MANAGE=[
+  [/alaska|horizon air/i,"https://www.alaskaair.com/booking/reservation-lookup"],
+  [/american air|^aa$|\baa\b/i,"https://www.aa.com/reservation/view/find-your-trip"],
+  [/delta/i,"https://www.delta.com/mytrips/"],
+  [/united/i,"https://www.united.com/en/us/manageres/mytrips"],
+  [/southwest/i,"https://www.southwest.com/air/manage-reservation/"],
+  [/jetblue/i,"https://www.jetblue.com/manage-trips"],
+  [/latam/i,"https://www.latamairlines.com/us/en/my-trips"],
+  [/expedia/i,"https://www.expedia.com/trips"],
+  [/hotels\.com/i,"https://www.hotels.com/trips"],
+  [/booking\.com/i,"https://secure.booking.com/myreservations.html"],
+  [/airbnb/i,"https://www.airbnb.com/trips"],
+  [/vrbo/i,"https://www.vrbo.com/trips"],
+  [/hilton|hampton inn|doubletree|embassy suites|homewood/i,"https://www.hilton.com/en/book/reservation/find/"]
+];
+function manageURL(e){
+  const names=[e.vendor,...((e.segs||[]).map(x=>x&&x.airline))].filter(Boolean);
+  for(const n of names) for(const [rx,u] of MANAGE) if(rx.test(n)) return u;
+  const v=(e.vendor||"").trim();
+  return v?`https://www.google.com/search?q=${encodeURIComponent(v+" manage reservation")}`:"";
+}
+function confLink(e,tag){
+  const code=String(e.confirmation||"").trim(); if(!code) return "";
+  const u=manageURL(e), cls=tag==="b"?"conf mono strong":"conf mono";
+  if(!u) return `<span class="${cls}">${esc(code)}</span>`;
+  return `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener" data-conf="${esc(code)}" title="Copy code and open ${esc(e.vendor||"booking")}">${esc(code)}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4.5 2H10v5.5M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>`;
+}
+function copyText(t){
+  try{ if(navigator.clipboard&&window.isSecureContext){ navigator.clipboard.writeText(t).catch(()=>legacyCopy(t)); return; } }catch(_){}
+  legacyCopy(t);
+}
+function legacyCopy(t){ const ta=document.createElement("textarea"); ta.value=t; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0"; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(_){} ta.remove(); }
 function toast(msg){ const r=$("#toast-root"); r.innerHTML=`<div class="toast" role="status">${esc(msg)}</div>`; clearTimeout(toast.t); toast.t=setTimeout(()=>r.innerHTML="",2600); }
 const tourList = () => [...S.tours.values()].sort((a,b)=>(a.start||"").localeCompare(b.start||""));
 const isPast = t => (t.end||t.start||"9999") < todayISO();
@@ -576,7 +614,7 @@ function hotelRows(t,list){
   const act=list.filter(b=>b.status!=="cancelled"), can=list.filter(b=>b.status==="cancelled");
   const row=b=>{ const c=b.status==="cancelled", dl=(b.cancelBy&&!c)?daysUntil(b.cancelBy):null;
     return `<div class="hres ${c?"cancelled":""}"><div class="hres-top"><b>${esc(b.vendor||"Hotel")}</b><span class="mono">${money(b.amount,b.currency)}</span></div>
-      <div class="hres-meta">${b.startDate?`${fmtD(b.startDate)}–${fmtD(b.endDate||b.startDate)}`:"Dates not set"}${b.confirmation?` · <span class="mono">${esc(b.confirmation)}</span>`:""}${c?" · <b>Cancelled</b>":""}${dl!=null?` · <span class="${dl<=7?"due":""}">${dl<0?"Free cancellation ended "+fmtD(b.cancelBy):"Free cancel until "+fmtD(b.cancelBy)+(dl<=7?` (${dl} day${dl===1?"":"s"})`:"")}</span>`:""}${!c&&!hasReceipt(b)?` · <span class="nofile">no receipt</span>`:""}</div>
+      <div class="hres-meta">${b.startDate?`${fmtD(b.startDate)}–${fmtD(b.endDate||b.startDate)}`:"Dates not set"}${b.confirmation?` · ${confLink(b)}`:""}${c?" · <b>Cancelled</b>":""}${dl!=null?` · <span class="${dl<=7?"due":""}">${dl<0?"Free cancellation ended "+fmtD(b.cancelBy):"Free cancel until "+fmtD(b.cancelBy)+(dl<=7?` (${dl} day${dl===1?"":"s"})`:"")}</span>`:""}${!c&&!hasReceipt(b)?` · <span class="nofile">no receipt</span>`:""}</div>
       <div class="hres-act"><button type="button" class="btn small ghost" data-act="open-exp" data-id="${esc(b.id)}">Details</button><button type="button" class="btn small ${c?"":"ghost danger"}" data-act="toggle-cancel" data-id="${esc(b.id)}">${c?"Restore":"Mark cancelled"}</button></div></div>`; };
   const first=act.map(b=>b.cancelBy).filter(Boolean).sort()[0];
   const warn=act.length>1?`<div class="hwarn">${act.length} active reservations. Cancel the extra${first?` by ${fmtD(first)}`:""}.</div>`:"";
@@ -591,7 +629,7 @@ function slotHTML(t,k){
   return `<div class="slot ${s}">
     <div class="hd"><b>${k==="flight"?"Flights":"Hotel"}</b>${k==="hotel"?sel(s,null,"Hotel"):""}</div>
     ${k==="flight"?LEGS.map(([l,n])=>{const ls=legStat(t,l); return `<div class="leg ${ls}"><i></i><span class="legn">${n}</span><span class="legd mono">${l==="out"?`${HOME} → ${ap}`:`${ap} → ${HOME}`}</span>${sel(ls,l,n)}</div>`;}).join(""):""}
-    ${k==="hotel"?hotelRows(t,bookings):bookings.length?bookings.map(b=>`<div class="ln">${b.leg?`<b>${LEGNAME[b.leg]||""}</b>`:""}<span>${esc(b.vendor||CATLABEL[k])}</span>${b.confirmation?`<span class="mono">${esc(b.confirmation)}</span>`:""}<span class="mono">${money(b.amount,b.currency)}</span>${hasReceipt(b)?"":`<span class="nofile">no receipt</span>`}</div>`).join(""):""}
+    ${k==="hotel"?hotelRows(t,bookings):bookings.length?bookings.map(b=>`<div class="ln">${b.leg?`<b>${LEGNAME[b.leg]||""}</b>`:""}<span>${esc(b.vendor||CATLABEL[k])}</span>${confLink(b)}<span class="mono">${money(b.amount,b.currency)}</span>${hasReceipt(b)?"":`<span class="nofile">no receipt</span>`}</div>`).join(""):""}
     ${s!=="booked"&&s!=="na"?`<div class="ln">${o.target?`Target <span class="mono">${money(o.target)}</span>`:""}${last?`Last <span class="mono">${money(last.price)}</span> ${fmtD(last.date)}`:""}${low!=null&&fares.length>1?`Low <span class="mono">${money(low)}</span>`:""}</div>${spark(o.fares)}`:""}
     <div class="ln">${k==="flight"?`<a class="linky" target="_blank" rel="noopener" href="${esc(flightURL(t,"out"))}">Outbound fares ↗</a><a class="linky" target="_blank" rel="noopener" href="${esc(flightURL(t,"ret"))}">Return fares ↗</a>`:`<a class="linky" target="_blank" rel="noopener" href="${esc(hotelURL(t))}">Search hotels ↗</a>`}<button type="button" class="btn small ghost" data-act="open-tour" data-view="plan" data-id="${esc(t.id)}">Log fare · details</button></div>
   </div>`;
@@ -617,7 +655,7 @@ function bookView(){
       ${slotHTML(t,"flight")}${slotHTML(t,"hotel")}</div>`; };
   return `${open.length?`<div class="board">${open.map(row).join("")}</div>`:`<div class="empty"><strong>Everything is booked</strong><span>Every committed trip has its flight and hotel sorted.</span></div>`}
     ${missing.length?`<div class="section-title"><h2>Bookings without a receipt</h2><p class="hint">Attach the confirmation so it's ready at tax time.</p></div>
-      <div class="board">${missing.map(e=>`<div class="prow" style="background:var(--surface)"><span class="catbadge">${CATLABEL[e.category]}</span><b>${esc(e.vendor||"")}</b><span class="mono">${esc(e.confirmation||"")}</span><span class="sub">${esc((S.tours.get(e.tournamentId)||{}).name||"")}</span><button class="btn small" type="button" data-act="open-exp" data-id="${esc(e.id)}">Attach</button></div>`).join("")}</div>`:""}
+      <div class="board">${missing.map(e=>`<div class="prow" style="background:var(--surface)"><span class="catbadge">${CATLABEL[e.category]}</span><b>${esc(e.vendor||"")}</b>${confLink(e)||'<span class="mono"></span>'}<span class="sub">${esc((S.tours.get(e.tournamentId)||{}).name||"")}</span><button class="btn small" type="button" data-act="open-exp" data-id="${esc(e.id)}">Attach</button></div>`).join("")}</div>`:""}
     ${done.length?`<div class="section-title"><h2>Booked</h2></div><div class="board">${done.map(row).join("")}</div>`:""}`;
 }
 
@@ -663,7 +701,7 @@ function spendView(){
         :`<button class="btn small" type="button" data-act="approve-all">Approve all ${rvList.length}</button>`}</div>`:""}
     <div class="tablewrap"><table><thead><tr><th>Date</th><th>Vendor</th><th>Category</th><th>Tournament</th><th>Paid by</th><th class="amt">Amount</th><th>Receipt</th><th><span class="sr">Review</span></th></tr></thead><tbody>
       ${list.map(e=>`<tr data-act="open-exp" data-id="${esc(e.id)}" class="${e.status==="cancelled"?"cancelled":""}${e.review?" rvrow":""}"><td class="mono">${fmtD(e.date,{month:"short",day:"numeric",year:"2-digit"})}</td>
-        <td><b>${esc(e.vendor||"—")}</b>${e.status==="cancelled"?' <span class="nofile">Cancelled</span>':""}${e.description?`<div class="sub">${esc(e.description)}</div>`:""}${e.confirmation?`<div class="sub mono">${esc(e.confirmation)}</div>`:""}</td>
+        <td><b>${esc(e.vendor||"—")}</b>${e.status==="cancelled"?' <span class="nofile">Cancelled</span>':""}${e.description?`<div class="sub">${esc(e.description)}</div>`:""}${e.confirmation?`<div class="sub">${confLink(e)}</div>`:""}</td>
         <td>${e.review?`<select class="inl" data-inl="cat" data-id="${esc(e.id)}" data-noopen aria-label="Category">${CATS.map(([k,l])=>`<option value="${k}" ${e.category===k?"selected":""}>${l}</option>`).join("")}</select>`
           :`<span class="catbadge">${esc(CATLABEL[e.category]||"Other")}${e.category==="flight"&&e.leg?" · "+esc(LEGNAME[e.leg]||""):""}</span>`}</td>
         <td>${e.review?`<select class="inl${e.tournamentId?"":" warnsel"}" data-inl="tour" data-id="${esc(e.id)}" data-noopen aria-label="Tournament">${expOptionsTours(e.tournamentId)}</select>`
@@ -920,7 +958,7 @@ function routeCard(it,e,cx){
       <div class="mid"><div class="track">${isT?IC.train:IC.flight}</div>${dur!=null?`<b class="dur">${fmtDur(dur)}</b>`:""}</div>
       <div class="pt r"><div class="tm">${fmtT((s.arr||"").slice(11,16))||"—"}${plus>0?`<sup>+${plus}</sup>`:""}</div><div class="ap${isT?" st":""}">${esc(s.to||"")}</div><div class="city">${esc(s.toCity||"")}</div></div></div>
     ${it.i===0&&it.n>1&&it.tot!=null?`<div class="tc-total">Total travel time <b>${fmtDur(it.tot)}</b> · ${it.n-1} ${it.n-1>1?"stops":"stop"}</div>`:""}
-    <div class="tc-meta">${[e.confirmation&&`<span>Confirmation <b class="mono">${esc(e.confirmation)}</b></span>`, !blank(s.seats)&&`<span>${isT?"Seat":"Seats"} <b>${esc(s.seats)}</b></span>`, !blank(s.cabin)&&`<span>${esc(s.cabin)}</span>`, !blank(s.terminal)&&`<span>${isT?"Platform":"Terminal"} <b>${esc(s.terminal)}</b></span>`, it.i===0&&+e.points>0&&`<span><b>${ptsFmt(e.points)}</b> ${esc(e.program||"points")}</span>`].filter(Boolean).join("")}</div>
+    <div class="tc-meta">${[e.confirmation&&`<span>Confirmation ${confLink(e,"b")}</span>`, !blank(s.seats)&&`<span>${isT?"Seat":"Seats"} <b>${esc(s.seats)}</b></span>`, !blank(s.cabin)&&`<span>${esc(s.cabin)}</span>`, !blank(s.terminal)&&`<span>${isT?"Platform":"Terminal"} <b>${esc(s.terminal)}</b></span>`, it.i===0&&+e.points>0&&`<span><b>${ptsFmt(e.points)}</b> ${esc(e.program||"points")}</span>`].filter(Boolean).join("")}</div>
     ${trav?`<div class="tc-trav">${esc(trav)}</div>`:""}</div></div>`;
 }
 function tagHTML(e){ return `${e.leg?`<span class="tag">${LEGNAME[e.leg]||""}</span>`:""}${!live(e)?`<span class="tag cx">Cancelled</span>`:""}${e.review?`<span class="tag rv">Needs review</span>`:""}`; }
@@ -939,7 +977,7 @@ function itemHTML(it){
   if(it.kind==="flight"){
     if(it.loose) return wrap("flight","flight",`<div class="tcard${cx}" role="button" tabindex="0" data-act="open-exp" data-id="${esc(e.id)}">
       <div class="tc-k">Flight ${tagHTML(e)}</div><div class="tc-title">${esc(e.vendor||"Flight")}</div><div class="tc-sub">${esc(e.description||"")}</div>
-      <div class="tc-meta">${e.confirmation?`<span>Confirmation <b class="mono">${esc(e.confirmation)}</b></span>`:""}</div>
+      <div class="tc-meta">${e.confirmation?`<span>Confirmation ${confLink(e,"b")}</span>`:""}</div>
       <div class="tc-hint">Tap to add flight numbers and times</div></div>`);
     return routeCard(it,e,cx);
   }
@@ -951,13 +989,13 @@ function itemHTML(it){
       <div class="tc-k">${isIn?"Check in":"Check out"}${it.time?` · ${fmtT(it.time)}`:""} ${tagHTML(e)}</div>
       <div class="tc-title">${esc(e.vendor||"Hotel")}</div>
       ${e.address?`<div class="tc-sub">${esc(e.address)}</div>`:""}
-      ${isIn?`<div class="tc-meta">${[e.confirmation&&`<span>Confirmation <b class="mono">${esc(e.confirmation)}</b></span>`, n>0&&`<span>${n} night${n>1?"s":""} · until ${shortDay(e.endDate)}</span>`, +e.amount>0&&`<span><b class="mono">${money(e.amount,e.currency)}</b></span>`, +e.points>0&&`<span><b>${ptsFmt(e.points)}</b> ${esc(e.program||"points")}</span>`].filter(Boolean).join("")}</div>
+      ${isIn?`<div class="tc-meta">${[e.confirmation&&`<span>Confirmation ${confLink(e,"b")}</span>`, n>0&&`<span>${n} night${n>1?"s":""} · until ${shortDay(e.endDate)}</span>`, +e.amount>0&&`<span><b class="mono">${money(e.amount,e.currency)}</b></span>`, +e.points>0&&`<span><b>${ptsFmt(e.points)}</b> ${esc(e.program||"points")}</span>`].filter(Boolean).join("")}</div>
         ${dl!=null?`<div class="tc-meta"><span class="${dl<=7?"due":""}">${dl<0?"Free cancellation ended "+fmtD(e.cancelBy):"Free cancellation until "+fmtD(e.cancelBy)}</span></div>`:""}
         ${(e.travelers||[]).length?`<div class="tc-trav">${esc(e.travelers.map(firstName).join(", "))}</div>`:""}`:""}</div>`);
   }
   if(it.kind==="ground") return wrap("ground","ground",`<div class="tcard${cx}" role="button" tabindex="0" data-act="open-exp" data-id="${esc(e.id)}">
     <div class="tc-k">${esc(CATLABEL[e.category])}${it.time?` · ${fmtT(it.time)}`:""} ${tagHTML(e)}</div><div class="tc-title sm">${esc(e.vendor||"")}</div>
-    <div class="tc-sub">${esc(e.description||"")}</div>${e.confirmation?`<div class="tc-meta"><span>Booking <b class="mono">${esc(e.confirmation)}</b></span></div>`:""}</div>`);
+    <div class="tc-sub">${esc(e.description||"")}</div>${e.confirmation?`<div class="tc-meta"><span>Booking ${confLink(e,"b")}</span></div>`:""}</div>`);
   return "";
 }
 function tripHead(t,view){
@@ -1272,6 +1310,7 @@ async function exportCSV(){
 
 /* ---------- events ---------- */
 document.addEventListener("click",ev=>{
+  const cf=ev.target.closest("a[data-conf]"); if(cf){ copyText(cf.dataset.conf); toast(`Copied ${cf.dataset.conf} — paste it if the page asks`); return; }
   const tabBtn=ev.target.closest("[data-tab]"); if(tabBtn){ setTab(tabBtn.dataset.tab); return; }
   const go=ev.target.closest("[data-tabgo]"); if(go){ setTab(go.dataset.tabgo); return; }
   const fb=ev.target.closest("[data-filt]"); if(fb){ S.filt=fb.dataset.filt; try{localStorage.setItem("tc-filt",S.filt);}catch(e){} renderToolbar(); render(); return; }

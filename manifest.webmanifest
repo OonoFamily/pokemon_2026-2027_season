@@ -1,6 +1,6 @@
 {
-  "name": "Oono's Tracker",
-  "short_name": "Oono's Tracker",
+  "name": "Oono's Pokemon Tournament Tracker",
+  "short_name": "Oono's Pokemon Tournament Tracker",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

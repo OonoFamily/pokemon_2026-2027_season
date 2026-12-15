@@ -454,18 +454,21 @@ const MANAGE=[
   [/booking\.com/i,"https://secure.booking.com/myreservations.html"],
   [/airbnb/i,"https://www.airbnb.com/trips"],
   [/vrbo/i,"https://www.vrbo.com/trips"],
-  [/hilton|hampton inn|doubletree|embassy suites|homewood/i,"https://www.hilton.com/en/book/reservation/find/"]
+  [/hilton|hampton inn|doubletree|embassy suites|homewood|home2/i,"https://www.hilton.com/en/book/reservation/find/"],
+  [/marriott|bonvoy|courtyard|sheraton|westin|ritz.carlton|residence inn|fairfield|springhill|towneplace|aloft|moxy|renaissance|le m[eé]ridien|st\.? regis|four points|autograph collection|ac hotel|w hotel|element by westin/i,"https://www.marriott.com/reservation/lookupReservation.mi"],
+  [/\bklm\b/i,"https://www.klm.com/trip"]
 ];
 function manageURL(e){
   const names=[e.vendor,...((e.segs||[]).map(x=>x&&x.airline))].filter(Boolean);
   for(const n of names) for(const [rx,u] of MANAGE) if(rx.test(n)) return u;
   const v=(e.vendor||"").trim();
-  return v?`https://www.google.com/search?q=${encodeURIComponent(v+" manage reservation")}`:"";
+  const travel=e.category==="flight"||e.category==="hotel"||(e.category==="ground"&&(e.segs||[]).length);
+  return v&&travel?`https://www.google.com/search?q=${encodeURIComponent(v+" manage reservation")}`:"";
 }
 function confLink(e,tag){
   const code=String(e.confirmation||"").trim(); if(!code) return "";
   const u=manageURL(e), cls=tag==="b"?"conf mono strong":"conf mono";
-  if(!u) return `<span class="${cls}">${esc(code)}</span>`;
+  if(!u) return `<span class="${cls}" role="button" tabindex="0" data-conf="${esc(code)}" title="Copy code">${esc(code)}</span>`;
   return `<a class="${cls}" href="${esc(u)}" target="_blank" rel="noopener" data-conf="${esc(code)}" title="Copy code and open ${esc(e.vendor||"booking")}">${esc(code)}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M4.5 2H10v5.5M10 2 3 9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></a>`;
 }
 function copyText(t){
@@ -1310,7 +1313,7 @@ async function exportCSV(){
 
 /* ---------- events ---------- */
 document.addEventListener("click",ev=>{
-  const cf=ev.target.closest("a[data-conf]"); if(cf){ copyText(cf.dataset.conf); toast(`Copied ${cf.dataset.conf} — paste it if the page asks`); return; }
+  const cf=ev.target.closest("[data-conf]"); if(cf){ copyText(cf.dataset.conf); toast(cf.tagName==="A"?`Copied ${cf.dataset.conf} — paste it if the page asks`:`Copied ${cf.dataset.conf}`); return; }
   const tabBtn=ev.target.closest("[data-tab]"); if(tabBtn){ setTab(tabBtn.dataset.tab); return; }
   const go=ev.target.closest("[data-tabgo]"); if(go){ setTab(go.dataset.tabgo); return; }
   const fb=ev.target.closest("[data-filt]"); if(fb){ S.filt=fb.dataset.filt; try{localStorage.setItem("tc-filt",S.filt);}catch(e){} renderToolbar(); render(); return; }
